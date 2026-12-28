@@ -1,15 +1,17 @@
-# CLAUDE.md — GottFA1_PLuS
+# CLAUDE.md — GottFA1 / GottFA1_PLuS
 
 Leitfaden für KI-Assistenten in diesem Repository.
 
 ## Was das ist
 
-VHDL-Emulation der **Gottlieb-System-1**-MPU für die DIY-Platine **GottFA1_PLuS**.
-Werkzeug: **Intel Quartus Prime Lite 22.1std.2**. Top-Level-Entity: `SYS1`
+VHDL-Emulation der **Gottlieb-System-1**-MPU für die DIY-Platinen **GottFA1** und
+**GottFA1_PLuS**. Das Repo heißt seit 28.12.2026 `GottFA1` (vorher `GottFA1_PLuS`); das alte
+`GottFa1` ist als `GottFA1_old` archiviert.
+Werkzeug: **Intel Quartus Prime Lite 22.1std.2**, nur Cyclone II mit **13.0sp1**. Top-Level-Entity: `SYS1`
 (`top/SYS1.vhd`). Es gibt **keine automatisierten Tests** — „bauen" heißt hier: eine
 Quartus-Kompilierung, verglichen gegen `scripts/baseline.csv`.
 
-**Vier Boards, ein Quellstand.** Seit dem Umbau vom 13.08.2026 gibt es genau ein
+**Zehn Boards, ein Quellstand.** Seit dem Umbau vom 13.08.2026 gibt es genau ein
 Top-Level und einen Satz Module; die Varianten unterscheiden sich nur noch in
 Pinbelegung, FPGA-Typ und einer Board-Kennung.
 
@@ -21,6 +23,15 @@ Pinbelegung, FPGA-Typ und einer Board-Kennung.
 | `hw21x_cyclone_iv_v3` | EP4CE6F17C8 (256-FBGA) | 6 | `V 603` |
 | `hw20x_cyclone_iv_v7` | EP4CE6F17C8 (256-FBGA) | 4 | `V 431` – Board v7 mit ESP32-C3 auf X7, **einzige Variante mit FA-Control** (`HAS_ESP32`), siehe unten |
 | `hw20x_cyclone_iv_v3` | EP4CE6F17C8 (256-FBGA) | 5 | `V 530` – seit x.30, Pinout aus `hw20x_cyclone_iv_v4` über `Altera_dev_board\pins_Cyclone_II_IV_10.xlsx` umgesetzt, 5.30 auf Hardware erfolgreich getestet |
+| `gottfa1_cyclone_ii` | EP2C5T144C8 | 1 | `V 131` – GottFA1 ohne PLuS, Top-Level-Hülle `top/SYS1_cii.vhd`, EPCS4, `FLASH_BASE` 040000h |
+| `gottfa1_cyclone_iv_v3` | EP4CE6F17C8 | 2 | `V 231` – GottFA1 ohne PLuS |
+| `gottfa1_cyclone_iv_v4` | EP4CE6E22C8 | 3 | `V 331` – GottFA1 ohne PLuS |
+| `gottfa1_cyclone_10` | 10CL006YE144C8G | 4 | `V 431` – GottFA1 ohne PLuS |
+
+**GottFA1_PLuS HW 1.x läuft mit den `gottfa1_*`-Dateien**, nicht mit den PLuS-Dateien.
+`LINE_TAG` in `variant_pkg.vhd`: `V` = GottFA1, `P` = PLuS (ab dem nächsten PLuS-Release;
+Dateien bis x.31 zeigen noch `V`). `HAS_SOUND = false` lässt die Soundkarte weg.
+Ein neuer Port in `SYS1` muss auch in `top/SYS1_cii.vhd` angeschlossen werden.
 
 ## Verzeichnisrollen
 
@@ -98,7 +109,7 @@ Anzahl fällt trotzdem sofort auf.
   10CL006Y; EP4CE6 liefert 2.097.375 B). v3 zeigte trotzdem `V 901` und hatte dabei
   nur den Code-Stand 8.01. Deshalb hat v3 jetzt Board-ID 6.
 - **Das eigene Repo von v3** (`github.com/bontango/GottFA1_PLuS_HW21x_CycloneIV_v3`)
-  ist durch den Umbau verwaist. Von dort nicht mehr committen oder pushen.
+  ist durch den Umbau verwaist und seit 28.12.2026 auf GitHub archiviert. Von dort nicht mehr committen oder pushen.
 - **`rtl/*/R5101.vhd` enthält einen toten MegaWizard-Kommentar**
   `MIFfilename STRING "../roms/5101_init.hex"`. Der Pfad war schon vor dem Umzug
   nicht auflösbar und ist wirkungslos — aber beim Öffnen des IP im MegaWizard eine
@@ -133,7 +144,7 @@ EPCS16   0x000000 - 0x07FFFF   Bitstream (EP4CE6/10CL006 ca. 360 KByte) + Reserv
 - **ROM-Jic:** `scripts\make_flash_hex.ps1 -Image <Kartenimage> -Out
   variants\<name>\output_files\gottfa1_roms.hex`, dann im Variantenordner
   `quartus_cpf -c gottfa1_roms.cof` → `output_files\gottfa1_roms.jic`. In `bin\` als
-  `GottFA1_PLuS_v<nnn>_roms.jic`. `*_roms.jic`/`*_roms.hex` sind in `.gitignore` –
+  `GottFA1_PLuS_v<nnn>_roms.jic`. `*_roms.jic`/`*_roms.pof`/`*_roms.hex` sind in `.gitignore` –
   urheberrechtlich geschützte ROMs gehen nie zu GitHub.
 - Pins: E144 DCLK 12, DATA0 13, nCSO 8, ASDO 6; F17 (`hw21x_cyclone_iv_v3`, `hw20x_cyclone_iv_v3`) H1/H2/D2/C1,
   in `pins.tcl`. Freigabe als normale I/O in `scripts/common_header.tcl`.
@@ -202,7 +213,7 @@ Kopie aus SternFA. Wer dort am Modul etwas ändert, zieht es hier nach.
 `_manuel_utilisateur.html` – je eine Datei, CSS und Bilder eingebettet, **das HTML ist
 die Quelle**. Änderungen in allen drei Sprachen nachziehen, Kapitelnummern gleich.
 Ändern über den Skill `projekt-doku-pages` (`html_to_md.ps1` → bearbeiten →
-`make_manual.ps1`). Online: <https://bontango.github.io/GottFA1_PLuS/>, Startseite
+`make_manual.ps1`). Online: <https://bontango.github.io/GottFA1/>, Startseite
 `docs/index.html` aus `make_index.ps1`. Entstanden aus
 `N:\Projekte\FPGA System1\doc\GottFA1_PLuS_user manual_v1.00.docx` (Stand SW 7.00).
 

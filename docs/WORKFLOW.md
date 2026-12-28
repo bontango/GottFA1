@@ -1,6 +1,7 @@
 # Arbeiten in diesem Baum
 
-Vier Boards, ein Quellstand. Was du änderst, gilt für alle vier — das ist der Zweck
+Zehn Boards (sechs PLuS, vier GottFA1 ohne PLuS), ein Quellstand. Was du änderst, gilt
+für alle — das ist der Zweck
 der Struktur und gleichzeitig die Sache, an die man sich gewöhnen muss.
 
 ## Was ändern → wo
@@ -8,7 +9,8 @@ der Struktur und gleichzeitig die Sache, an die man sich gewöhnen muss.
 | Du willst … | Datei |
 |---|---|
 | Logik ändern, ein Modul anfassen | `rtl/common/…` — gilt sofort für alle Boards |
-| das Top-Level ändern | `top/SYS1.vhd` — es gibt nur noch dieses eine |
+| das Top-Level ändern | `top/SYS1.vhd` — es gibt nur noch dieses eine. **Neuer Port?** Dann auch in der Cyclone-II-Hülle `top/SYS1_cii.vhd` anschließen |
+| Soundkarte ja/nein, ROM-Adresse im Flash, `V`/`P` der Anzeige | `variants/<name>/variant_pkg.vhd`: `HAS_SOUND`, `FLASH_BASE`, `LINE_TAG` |
 | die Software-Version erhöhen | `rtl/common/version_pkg.vhd`, Konstante `SW_SUB` |
 | einen Pin umlegen | `variants/<name>/pins.tcl` |
 | FPGA-Typ oder Familie ändern | `variants/<name>/device.tcl` |
@@ -16,7 +18,7 @@ der Struktur und gleichzeitig die Sache, an die man sich gewöhnen muss.
 | die Board-Ziffer der Anzeige | `variants/<name>/variant_pkg.vhd`, `BOARD_ID` |
 | eine neue `.vhd` in den Build nehmen | `scripts/files_common.tcl` (oder `files_<familie>.tcl`) |
 | ein globales Quartus-Assignment | `scripts/common_header.tcl` |
-| Timing-Constraints | `rtl/common/SYS1.sdc` — eine Datei für alle |
+| Timing-Constraints | `rtl/common/SYS1.sdc` — eine Datei für alle; nur `gottfa1_cyclone_ii` hat eine eigene Kopie (Hierarchiepräfix `SYS1:CORE`), dort nachziehen |
 
 **Was du NIE von Hand änderst:** `variants/<name>/SYS1.qsf`. Die Datei wird erzeugt.
 Quartus schreibt selbst hinein, sobald das Projekt in der IDE offen ist — deshalb
@@ -43,6 +45,9 @@ weg. Trag sie stattdessen in das passende Fragment ein.
 
 # Alle Boards mit derselben Version bauen und nach bin\ legen
 .\scripts\release.ps1 -Note "wofür dieses Release gut ist"
+
+# Schneller: vorher build.ps1 je Variante parallel laufen lassen, dann nur einsammeln
+.\scripts\release.ps1 -Variants gottfa1_cyclone_10 -NoBuild -Note "..." -RomImage <Kartenimage>
 ```
 
 `check.ps1` endet mit **0** (sauber), **1** (Build-Fehler) oder **2** (Baseline-Abweichung).
@@ -70,13 +75,26 @@ eigentliche Dokumentation.
 
 1. `variants/<name>/` anlegen mit `variant.psd1`, `device.tcl`, `pins.tcl`,
    `variant_pkg.vhd` und einer Kopie einer bestehenden `SYS1.qpf` und `SYS1.cof`.
-2. Eine freie `BOARD_ID` wählen — belegt sind 6, 7, 8, 9. In `variant.psd1` **und**
+2. Eine freie `BOARD_ID` wählen — belegt sind bei PLuS 4 bis 9, bei
+   GottFA1 (ohne PLuS) 1 bis 4. In `variant.psd1` **und**
    `variant_pkg.vhd` eintragen, `release.ps1` prüft, dass beide übereinstimmen.
 3. Ports, die es auf dem Board nicht gibt, in `VirtualPins` aufnehmen.
 4. Neue Chipfamilie? Dann `rtl/<familie>/` mit **denselben Entity-Namen** und ein
    `scripts/files_<familie>.tcl` daneben.
 5. `.\scripts\gen_qsf.ps1` und `.\scripts\check.ps1 -Fit`, dann die Zeile in
    `baseline.csv` ergänzen.
+
+## Cyclone II (`gottfa1_cyclone_ii`)
+
+- Braucht Quartus II **13.0sp1**; `check.ps1`, `build.ps1` und `release.ps1` wählen das selbst.
+- 13.0sp1 ignoriert `VIRTUAL_PIN`. Top-Level ist deshalb die Hülle `top/SYS1_cii.vhd`, die nur
+  die echten Ports deklariert und das EPCS4 über `cycloneii_asmiblock` anschließt.
+- Flash ist ein **EPCS4**: ROMs ab `040000h`. `FLASH_BASE` (`variant_pkg.vhd`) und `FlashBase`
+  (`variant.psd1`) müssen übereinstimmen, `release.ps1` prüft das.
+- Release: `.pof` (AS-Stecker) und `.jic` (JTAG), beide auch als `_roms`. Die `_roms.pof`
+  entsteht aus der `_roms.jic` mit `scripts\jic_to_pof.ps1`.
+- Der negative Hold-Slack auf `cpu_clk` (Teiler aus Logik) ist alt: V 100 hatte -1,091 ns.
+  `check.ps1` meldet dort nur eine Verschlechterung um mehr als 0,5 ns gegenüber der Baseline.
 
 ## Fallstricke, die hier schon zugeschlagen haben
 

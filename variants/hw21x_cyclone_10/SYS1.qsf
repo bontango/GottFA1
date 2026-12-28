@@ -193,6 +193,7 @@ set_global_assignment -name VHDL_FILE ../../rtl/common/r10788.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/cpu_clk_gen.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/PPS4_2.vhd
 set_global_assignment -name VHDL_FILE ../../top/SYS1.vhd
+set_global_assignment -name VHDL_FILE ../../top/SYS1_cii.vhd
 set_global_assignment -name SDC_FILE ../../rtl/common/SYS1.sdc
 set_global_assignment -name QIP_FILE ../../rtl/cyclone_10/attract.qip
 set_global_assignment -name QIP_FILE ../../rtl/cyclone_10/R5101.qip

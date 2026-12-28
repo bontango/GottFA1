@@ -698,6 +698,52 @@ joueur 2 au démarrage indique quel programme tourne.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Le matériel GottFA1_PLuS 1.x utilise d&#39;autres
+fichiers :</strong> ces cartes fonctionnent avec les mêmes fichiers que la
+carte GottFA1 sans PLuS, et non avec les fichiers GottFA1_PLuS ci-dessus.
+Le fichier dépend de la carte FPGA :</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Carte FPGA</th>
+<th>FPGA</th>
+<th>Fichier de version x.31</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.31</strong></td>
+<td>Cyclone II</td>
+<td>EP2C5T144</td>
+<td><code>GottFA1_CycloneII/GottFA1_v131.pof / .jic</code></td>
+</tr>
+<tr>
+<td><strong>2.31</strong></td>
+<td>Cyclone IV v3</td>
+<td>EP4CE6F17</td>
+<td><code>GottFA1_CycloneIV_v3/GottFA1_v231.jic</code></td>
+</tr>
+<tr>
+<td><strong>3.31</strong></td>
+<td>Cyclone IV v4</td>
+<td>EP4CE6E22</td>
+<td><code>GottFA1_CycloneIV_v4/GottFA1_v331.jic</code></td>
+</tr>
+<tr>
+<td><strong>4.31</strong></td>
+<td>Cyclone 10</td>
+<td>10CL006YE144</td>
+<td><code>GottFA1_Cyclone10/GottFA1_v431.jic</code></td>
+</tr>
+</tbody>
+</table>
+<p>Les fichiers 1.31 à 4.31 n&#39;ont pas encore été testés sur le
+matériel.</p>
+<p>La lettre devant la version : <code>V</code> désigne GottFA1. Les
+fichiers GottFA1_PLuS afficheront <code>P</code> à partir de la prochaine
+version, par exemple <code>P 9xx</code> ; les fichiers publiés
+jusqu&#39;ici (jusqu&#39;à x.31) affichent encore <code>V</code>.</p>
 <p>Les fichiers de version ne contiennent <strong>aucune rom de
 jeu</strong> dans le flash. La façon de construire un fichier avec les
 roms est décrite au chapitre 11.</p>
@@ -814,7 +860,7 @@ faire partie du téléchargement sur lisy.dev. Vous les y placez
 vous-même, à partir de votre propre image de carte SD :</p>
 <ol type="1">
 <li><p>Construire le fichier rom. Dans l&#39;arborescence source de
-GottFA1_PLuS (github.com/bontango/GottFA1_PLuS), lancer</p>
+GottFA1_PLuS (github.com/bontango/GottFA1), lancer</p>
 <pre><code> scripts\make_flash_hex.ps1 -Image &lt;image file&gt; -Out variants\&lt;variant&gt;\output_files\gottfa1_roms.hex</code></pre>
 <p>Le script liste chaque jeu trouvé. Les jeux 0 à 15 sont repris, les
 emplacements vides sont omis.</p></li>
@@ -858,7 +904,7 @@ actionnées à ce moment-là.</li>
 les impulsions parasites de cette ligne.</li>
 </ol>
 <p>L&#39;analyse complète (en allemand) avec des recommandations pour le
-matériel se trouve dans l&#39;arborescence source : <a href="https://github.com/bontango/GottFA1_PLuS/blob/main/docs/Stoerimpulse_Resets.md">docs/Stoerimpulse_Resets.md</a>.</p>
+matériel se trouve dans l&#39;arborescence source : <a href="https://github.com/bontango/GottFA1/blob/main/docs/Stoerimpulse_Resets.md">docs/Stoerimpulse_Resets.md</a>.</p>
 <h2 id="annexe-a-exemple-de-liste-de-jeux">Annexe A exemple de liste de
 jeux</h2>
 <p>Voici l&#39;organisation de mon image de carte SD (v2.00). Les jeux 0 à 8

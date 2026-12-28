@@ -47,12 +47,14 @@ $RepoRoot  = Split-Path -Parent $ScriptDir
 $VarDir    = Join-Path (Join-Path $RepoRoot 'variants') $Variant
 if (-not (Test-Path $VarDir)) { throw "unbekannte Variante: $Variant (gesucht in $RepoRoot\variants)" }
 
-$QuartusBin = 'C:\intelFPGA_lite\22.1std\quartus\bin64'
 $Project    = 'SYS1'
 
 if (-not $NoGen) { & (Join-Path $ScriptDir 'gen_qsf.ps1') -Variants $Variant -Quiet }
 
 $meta = Import-PowerShellDataFile (Join-Path $VarDir 'variant.psd1')
+# Quartus-Version je Familie wie in check.ps1: Cyclone II kennt nur 13.0sp1.
+$QuartusBin = 'C:\intelFPGA_lite\22.1std\quartus\bin64'
+if ($meta.RtlFamily -eq 'cyclone_ii') { $QuartusBin = 'C:\altera\13.0sp1\quartus\bin64' }
 Write-Host "Baue $($meta.Name) - $($meta.Title)" -ForegroundColor Cyan
 
 Push-Location $VarDir
@@ -67,8 +69,10 @@ try {
     if (-not (Test-Path $sof)) { throw "Compile meldet Erfolg, aber $sof fehlt" }
     Write-Host '  .sof ok' -ForegroundColor Green
 
-    $fromQuartus = @($meta.ExtraArtifacts | Where-Object { $_ })
-    if ($meta.ReleaseArtifact -eq 'rbf') { $fromQuartus = @('rbf') + $fromQuartus }
+    # Die .pof (Cyclone II) schreibt der Assembler wie die .rbf selbst; die .jic kommt
+    # immer erst unten aus quartus_cpf.
+    $wanted = @($meta.ReleaseArtifact) + @($meta.ExtraArtifacts | Where-Object { $_ })
+    $fromQuartus = @($wanted | Where-Object { $_ -eq 'rbf' -or $_ -eq 'pof' })
     foreach ($ext in ($fromQuartus | Select-Object -Unique)) {
         $extra = Join-Path $VarDir "output_files\$Project.$ext"
         if (-not (Test-Path $extra)) { throw "variant.psd1 nennt '$ext', aber $extra fehlt (GENERATE_RBF_FILE in device.tcl?)" }
@@ -76,7 +80,7 @@ try {
         Write-Host ("  .{0} ok ({1:N0} Byte)" -f $ext, (Get-Item $extra).Length) -ForegroundColor Green
     }
 
-    if (-not $NoJic -and $meta.ReleaseArtifact -eq 'jic') {
+    if (-not $NoJic -and $wanted -contains 'jic') {
         $cpf = Join-Path $QuartusBin 'quartus_cpf.exe'
         if (-not (Test-Path $cpf)) { throw "quartus_cpf nicht gefunden: $cpf" }
         & $cpf -c "$Project.cof"

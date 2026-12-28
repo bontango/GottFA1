@@ -61,7 +61,8 @@ The GottFA1_PLuS PCB exists in several revisions:
 | v2.30   | Standard MOSFETs, cost-optimized (current design) |
 
 The FPGA itself is a separately sourced **dev board**, programmed via USB Blaster.
-This repository builds **four** combinations of PCB revision and dev board from one
+For the PLuS PCB v2.x this repository builds these combinations of PCB revision and
+dev board (and `hw20x_cyclone_iv_v3`, `hw20x_cyclone_iv_v7`) from one
 shared source tree, all with Quartus Prime Lite **22.1std.2**:
 
 | Variant folder | PCB | FPGA | Package | Board id | Version shown |
@@ -72,7 +73,15 @@ shared source tree, all with Quartus Prime Lite **22.1std.2**:
 | `variants/hw21x_cyclone_iv_v3` | v2.1x | Cyclone IV E `EP4CE6F17C8` | 256-FBGA | 6 | `V 603` |
 
 The leading digit on the boot display is the **board id**, the two following digits
-are the shared software version — so `V 803` is board 8 running software `.03`.
+are the shared software version — so `V 803` is board 8 running software `.03`. From the
+next PLuS release on the letter is `P` instead of `V`.
+
+> **GottFA1_PLuS PCB v1.x and the GottFA1 board without PLuS** are not covered by this
+> document. Both run the same files, `bin/GottFA1_<FPGA board>/GottFA1_v<nnn>`, built from
+> `variants/gottfa1_cyclone_ii`, `gottfa1_cyclone_iv_v3`, `gottfa1_cyclone_iv_v4` and
+> `gottfa1_cyclone_10` (display `V 1xx` to `V 4xx`). They have no integrated soundcard. On
+> the Cyclone II board the configuration flash is an EPCS4 with the game ROMs from
+> `040000h` instead of `080000h`.
 
 **HW v2.0x carries three signals the v2.1x boards do not have:** `LED_Test` (lit while
 the integrated soundboard test runs) and the CH340 USB serial header `USB_Rx` /

@@ -676,6 +676,50 @@ display 2 at boot tells you which program is running.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>GottFA1_PLuS hardware 1.x uses other files:</strong> these
+boards run the same files as the GottFA1 board without PLuS, not the
+GottFA1_PLuS files above. Choose the file by the FPGA board:</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>FPGA board</th>
+<th>FPGA</th>
+<th>Release file x.31</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.31</strong></td>
+<td>Cyclone II</td>
+<td>EP2C5T144</td>
+<td><code>GottFA1_CycloneII/GottFA1_v131.pof / .jic</code></td>
+</tr>
+<tr>
+<td><strong>2.31</strong></td>
+<td>Cyclone IV v3</td>
+<td>EP4CE6F17</td>
+<td><code>GottFA1_CycloneIV_v3/GottFA1_v231.jic</code></td>
+</tr>
+<tr>
+<td><strong>3.31</strong></td>
+<td>Cyclone IV v4</td>
+<td>EP4CE6E22</td>
+<td><code>GottFA1_CycloneIV_v4/GottFA1_v331.jic</code></td>
+</tr>
+<tr>
+<td><strong>4.31</strong></td>
+<td>Cyclone 10</td>
+<td>10CL006YE144</td>
+<td><code>GottFA1_Cyclone10/GottFA1_v431.jic</code></td>
+</tr>
+</tbody>
+</table>
+<p>The 1.31 to 4.31 files have not been tested in hardware yet.</p>
+<p>The letter in front of the version: <code>V</code> is GottFA1. The
+GottFA1_PLuS files show <code>P</code> from the next release on, for
+example <code>P 9xx</code>; the files released so far (up to x.31) still
+show <code>V</code>.</p>
 <p>The release files have <strong>no game roms</strong> in the flash.
 How to build a file with roms is described in chapter 11.</p>
 <blockquote>
@@ -788,7 +832,7 @@ slot shows <code>ERROR</code>.</li>
 lisy.dev. You put them there yourself, from your own SD card image:</p>
 <ol type="1">
 <li><p>Build the rom file. In the GottFA1_PLuS source tree
-(github.com/bontango/GottFA1_PLuS) run</p>
+(github.com/bontango/GottFA1) run</p>
 <pre><code> scripts\make_flash_hex.ps1 -Image &lt;image file&gt; -Out variants\&lt;variant&gt;\output_files\gottfa1_roms.hex</code></pre>
 <p>The script lists every game it found. Games 0 to 15 are taken, empty
 slots are left out.</p></li>
@@ -829,7 +873,7 @@ parallel to the &#39;FPGA reset&#39; button additionally keeps spikes away from
 that line.</li>
 </ol>
 <p>The full analysis (in German) with recommendations for the hardware
-is in the source tree: <a href="https://github.com/bontango/GottFA1_PLuS/blob/main/docs/Stoerimpulse_Resets.md">docs/Stoerimpulse_Resets.md</a>.</p>
+is in the source tree: <a href="https://github.com/bontango/GottFA1/blob/main/docs/Stoerimpulse_Resets.md">docs/Stoerimpulse_Resets.md</a>.</p>
 <h2 id="appendix-a-example-gamelist">Appendix A example &#39;Gamelist&#39;</h2>
 <p>This is the arrangement on my SD card image (v2.00). Games 0 to 8 use
 the 3 tone sound, games 9 to 15 the Multisound board.</p>

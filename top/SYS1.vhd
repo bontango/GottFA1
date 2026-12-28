@@ -63,6 +63,13 @@
 --                 reset_sw filtered (50 ms), slam/outhole/reset switch filtered (1 ms),
 --                 diagnostic counters for reset and dropped reset pulses on the boot
 --                 display ("R01G37"). See docs/Stoerimpulse_Resets.md.
+--
+-- 28.12.2026 -- the GottFA1 boards without PLuS (Cyclone II, IV, 10) build this top
+--                 level too: HAS_SOUND = false leaves out the integrated soundcard
+--                 (gen_sound / gen_no_sound), FLASH_BASE says where the game ROMs start
+--                 in the configuration flash, LINE_TAG is the letter in front of the
+--                 version. All three in variants/<name>/variant_pkg.vhd. The Cyclone II
+--                 board builds through the shell top/SYS1_cii.vhd.
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -402,24 +409,18 @@ begin
 -- general assigments
 LED_active <= not game_running;
 LED_SD_Error <= SDcard_error;
-LED_Test <= not sb_test_active; --LED ON when SB test running
 USB_Rx <= '1';                  --UART-Ruhepegel, solange die CH340-Anbindung nicht benutzt wird
 
 
 ----------------------
 -- boot message
 ----------------------
-bm_st1_display2 <= "BY BON" when reset_l = '0' else string'("V ") & BOARD_ID & SW_SUB & " ";
+bm_st1_display2 <= "BY BON" when reset_l = '0' else string'(LINE_TAG & ' ') & BOARD_ID & SW_SUB & " ";
 bm_st1_display3 <= "TANGO " when reset_l = '0' else "READFL" when use_flash = '1' else "READSD";
 -- diagnostic counters instead of the year, see rst_d1 above
 bm_st1_display4 <= "ERROR " when sdcard_error = '0' else
 						 string'("R") & character'val(rst_d1 + 48) & character'val(rst_d0 + 48)
 						 & "G" & character'val(glt_d1 + 48) & character'val(glt_d0 + 48);
-
-sb_status <= "00" when sb_option(1 to 2) = "00" 
-				 else "01" when sb_option(1 to 2) = "01" 
-				 else "10" when sb_option(1 to 2) = "10" 
-				 else "11";
 
 BM: entity work.boot_message
 port map(
@@ -432,7 +433,7 @@ port map(
 	display4	=>  bm_st1_display4,	
 	status_d(1)	=> character'val(to_integer(unsigned(dig0))+48),
 	status_d(2)	=> character'val(to_integer(unsigned(dig1))+48),
-	status_d(3 to 4)	=> sb_status, --"1S", -- Switch 1
+	status_d(3 to 4)	=> sb_status, -- soundcard options, "1S" on boards without sound
 	-- output
 	group_A => bm_disp_seg_A,
 	group_B => bm_disp_seg_B,
@@ -691,24 +692,6 @@ port map(
 	q			=> U5_rom_dout
 	);	
 
-SB_ROM1: entity work.SB_ROM -- Sound ROM 1KByte
-port map(
-	address	=> SB_Rom1_addr,
-	clock		=> clk_50, 
-	data => data_sd_card,
-	wren => wr_SB_rom1,		
-	q			=> SB_rom1_dout
-	);	
-
-SB_ROM2: entity work.SB_ROM -- Sound ROM 1KByte
-port map(
-	address	=> SB_Rom2_addr,
-	clock		=> clk_50, 
-	data => data_sd_card,
-	wren => wr_SB_rom2,		
-	q			=> SB_rom2_dout
-	);	
-
 --  U5 RRIO A1752 - Switch matrix	
 U5_IO: entity work.rA17xx 
 port map(
@@ -807,6 +790,7 @@ port map(
 use_flash <= sd_no_card;
 
 FLASH_ROM: entity work.Flash_ROM
+generic map( Base_Addr => FLASH_BASE )
 port map(
 	i_Clk => clk_50,
 	i_Rst_L => sd_no_card,
@@ -1044,6 +1028,37 @@ port map(
 	done  => gtb_dips_red
 	);	
 
+------------------------------------------------
+-------------- S O U N D -----------------------	
+------------------------------------------------
+-- Boards without the integrated soundcard (GottFA1 without PLuS) take gen_no_sound.
+gen_sound: if HAS_SOUND generate
+
+LED_Test <= not sb_test_active; --LED ON when SB test running
+
+sb_status <= "00" when sb_option(1 to 2) = "00" 
+				 else "01" when sb_option(1 to 2) = "01" 
+				 else "10" when sb_option(1 to 2) = "10" 
+				 else "11";
+
+SB_ROM1: entity work.SB_ROM -- Sound ROM 1KByte
+port map(
+	address	=> SB_Rom1_addr,
+	clock		=> clk_50, 
+	data => data_sd_card,
+	wren => wr_SB_rom1,		
+	q			=> SB_rom1_dout
+	);	
+
+SB_ROM2: entity work.SB_ROM -- Sound ROM 1KByte
+port map(
+	address	=> SB_Rom2_addr,
+	clock		=> clk_50, 
+	data => data_sd_card,
+	wren => wr_SB_rom2,		
+	q			=> SB_rom2_dout
+	);	
+
 B_DIPS: entity work.read_SB_dips
 port map(
 	clk_in		=> sb_cpu_clk,
@@ -1062,9 +1077,6 @@ LED_0 <= sb_dip_strobe(0);
 LED_1 <= sb_dip_strobe(1);
 LED_2 <= sb_dip_strobe(2);
 
-------------------------------------------------
--------------- S O U N D -----------------------	
-------------------------------------------------
 SYS1_Sound: entity work.Multi_Sound
 port map(
 	cpu_clk => SB_cpu_clk,
@@ -1098,9 +1110,6 @@ port map(
 -- with game 9 (totem) sys1 changed to Multisound
 audio_o <= sound_3tone when unsigned(not sw1_dips) <= 8 else sound_multi;
 
--- inverter in original design
-solenoids <= not fa_sol_ovr when fa_active = '1' else not solenoids_intern;
-
 --test integrated soundboard	
 SB_Test_SYS1: entity work.SB_Test_SYS1
 port map( 
@@ -1116,14 +1125,6 @@ port map(
 	  test_active  => sb_test_active
 	  );
 	  
-Sound_10_g <= solenoids_intern(2) when sb_test_active='0' else SB_Test_Sound_10;
-Sound_100_g <= solenoids_intern(3) when sb_test_active='0' else SB_Test_Sound_100;
-Sound_1K_g <= solenoids_intern(4) when sb_test_active='0' else SB_Test_Sound_1K;
-Sound_10  <= fa_snd_ovr(0) and fa_snd_en when fa_active = '1' else Sound_10_g;
-Sound_100 <= fa_snd_ovr(1) and fa_snd_en when fa_active = '1' else Sound_100_g;
-Sound_1K  <= fa_snd_ovr(2) and fa_snd_en when fa_active = '1' else Sound_1K_g;
-SB_game_over <= not game_over_relay when sb_test_active='0' else not sb_test_active;
-
 -- cpu clock 
 clock_gen2: entity work.SB_cpu_clk_gen 
 port map(   
@@ -1147,7 +1148,46 @@ port map(
          rst => reset_l,
          txd => Audio_RX		
 );
-	
+
+end generate;
+
+-- No soundcard: status display and the three LEDs of the FPGA board as in the last
+-- separate GottFA1 projects (V 100/204/304/404), LED_Test shows the attract mode.
+gen_no_sound: if not HAS_SOUND generate
+	LED_Test  <= not attract_running; --LED ON when attract active
+	LED_0     <= '0'; --ON
+	LED_1     <= '1'; --OFF
+	LED_2     <= reset_l;
+	sb_status <= "1S"; -- Switch 1
+	sb_option <= (others => '0');
+	sb_dip_strobe    <= (others => '0');
+	sb_test_active   <= '0';
+	SB_Test_Sound_10  <= '0';
+	SB_Test_Sound_100 <= '0';
+	SB_Test_Sound_1K  <= '0';
+	SB_Test_Sound_BG  <= '0';
+	SB_cpu_addr <= (others => '0');
+	SB_cpu_clk  <= '0';
+	SB_rom1_dout <= (others => '0');
+	SB_rom2_dout <= (others => '0');
+	dfp_clk     <= '0';
+	sound_3tone <= '0';
+	sound_multi <= '0';
+	audio_o     <= '0';
+	audio_RX    <= '1'; -- idle level
+end generate;
+
+-- inverter in original design
+solenoids <= not fa_sol_ovr when fa_active = '1' else not solenoids_intern;
+
+Sound_10_g <= solenoids_intern(2) when sb_test_active='0' else SB_Test_Sound_10;
+Sound_100_g <= solenoids_intern(3) when sb_test_active='0' else SB_Test_Sound_100;
+Sound_1K_g <= solenoids_intern(4) when sb_test_active='0' else SB_Test_Sound_1K;
+Sound_10  <= fa_snd_ovr(0) and fa_snd_en when fa_active = '1' else Sound_10_g;
+Sound_100 <= fa_snd_ovr(1) and fa_snd_en when fa_active = '1' else Sound_100_g;
+Sound_1K  <= fa_snd_ovr(2) and fa_snd_en when fa_active = '1' else Sound_1K_g;
+SB_game_over <= not game_over_relay when sb_test_active='0' else not sb_test_active;
+
 ------------------------------------------------------------------------------
 -- FA-Control. The muxes above are unconditional on purpose: without the ESP,
 -- fa_active is the constant '0' and synthesis removes them.

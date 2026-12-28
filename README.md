@@ -1,24 +1,31 @@
-# GottFA1_PLuS
+# GottFA1 and GottFA1_PLuS
 
-FPGA reimplementation of the **Gottlieb System 1** pinball MPU for the
-**GottFA1_PLuS** DIY board. The original Rockwell PPS/4-2 based CPU board and its
+FPGA reimplementation of the **Gottlieb System 1** pinball MPU for the DIY boards
+**GottFA1** (MPU only) and **GottFA1_PLuS** (all-in-one: MPU, power supply, driver and
+soundcard). The original Rockwell PPS/4-2 based CPU board and its
 peripherals are emulated in VHDL on an Intel/Altera FPGA.
 
 Project page & background: <https://lisy.dev/gottfa1_plus.html>
 
 ## User manuals
 
-**Read online:** <https://bontango.github.io/GottFA1_PLuS/>
+**Read online:** <https://bontango.github.io/GottFA1/>
 
-- [User manual (English)](https://bontango.github.io/GottFA1_PLuS/GottFA1_PLuS_user_manual.html)
-- [Bedienungsanleitung (Deutsch)](https://bontango.github.io/GottFA1_PLuS/GottFA1_PLuS_Bedienungsanleitung.html)
-- [Manuel d'utilisation (Français)](https://bontango.github.io/GottFA1_PLuS/GottFA1_PLuS_manuel_utilisateur.html)
+- [User manual (English)](https://bontango.github.io/GottFA1/GottFA1_PLuS_user_manual.html)
+- [Bedienungsanleitung (Deutsch)](https://bontango.github.io/GottFA1/GottFA1_PLuS_Bedienungsanleitung.html)
+- [Manuel d'utilisation (Français)](https://bontango.github.io/GottFA1/GottFA1_PLuS_manuel_utilisateur.html)
+
+> Until December 2026 this repository was called `GottFA1_PLuS` and held the PLuS boards
+> only. The former GottFA1 repository with the separate project per FPGA board is kept,
+> read-only, as [GottFA1_old](https://github.com/bontango/GottFA1_old).
 
 ## Board variants
 
 All variants are built from **one shared source tree**: a single top level, one set
 of modules, one `.sdc`. A board differs only in its pin assignment, its FPGA and a
 board id — nothing else.
+
+### GottFA1_PLuS, hardware v2.x
 
 | Variant | Board | FPGA | Board id | Version shown |
 |---|---|---|---|---|
@@ -27,23 +34,42 @@ board id — nothing else.
 | `hw20x_cyclone_iv_v4` | hardware v2.0x | `EP4CE6E22C8` (Cyclone IV E, 144-EQFP) | 7 | `V 730` |
 | `hw21x_cyclone_iv_v3` | hardware v2.1x | `EP4CE6F17C8` (Cyclone IV E, 256-FBGA) | 6 | `V 630` |
 | `hw20x_cyclone_iv_v3` | hardware v2.0x | `EP4CE6F17C8` (Cyclone IV E, 256-FBGA) | 5 | `V 530` |
+| `hw20x_cyclone_iv_v7` | hardware v2.0x, board with ESP32-C3 | `EP4CE6F17C8` (Cyclone IV E, 256-FBGA) | 4 | `V 431` |
 
-The boot display shows `V <board id><software version>`. The **board id** lives in
+### GottFA1 (without PLuS) and GottFA1_PLuS hardware 1.x
+
+| Variant | FPGA board | FPGA | Board id | Version shown |
+|---|---|---|---|---|
+| `gottfa1_cyclone_ii` | Cyclone II | `EP2C5T144C8` | 1 | `V 131` |
+| `gottfa1_cyclone_iv_v3` | Cyclone IV v3 | `EP4CE6F17C8` (256-FBGA) | 2 | `V 231` |
+| `gottfa1_cyclone_iv_v4` | Cyclone IV v4 | `EP4CE6E22C8` (144-EQFP) | 3 | `V 331` |
+| `gottfa1_cyclone_10` | Cyclone 10 | `10CL006YE144C8G` | 4 | `V 431` |
+
+> **GottFA1_PLuS hardware 1.x runs the same files as GottFA1** (`GottFA1_v1xx` to
+> `GottFA1_v4xx`), not the `GottFA1_PLuS_…` files. The integrated soundcard and its pins
+> came with hardware 2.x.
+
+The GottFA1 files x.31 are built and checked, but **not hardware tested yet**.
+
+The boot display shows a letter, the board id and the software version. `V` is GottFA1.
+The PLuS boards show `P` from their next release on (`P 9xx`); the files released so far
+(up to x.31) still show `V`, so `V 431` can be a Cyclone 10 GottFA1 or a PLuS board v7. The **board id** lives in
 `variants/<name>/variant_pkg.vhd`, the **software version** in
 `rtl/common/version_pkg.vhd` — one release changes exactly one number and every board
 follows.
 
 Hardware v2.0x additionally carries `LED_Test` and a CH340 USB serial header
 (`USB_Rx` / `USB_Tx`). Those ports stay in the shared top level and are marked
-`VIRTUAL_PIN` on the v2.1x boards.
+`VIRTUAL_PIN` on the v2.1x boards. The GottFA1 boards have no soundcard; the constant
+`HAS_SOUND` in `variant_pkg.vhd` leaves that part out.
 
 ## Layout
 
 | Directory | Contents |
 |---|---|
-| `top/` | `SYS1.vhd` — the single top level entity |
+| `top/` | `SYS1.vhd` — the single top level entity; `SYS1_cii.vhd` — thin shell around it for the Cyclone II board |
 | `rtl/common/` | Shared VHDL: PPS/4-2 & T65 CPU cores, RIOT R6530, display/switch/solenoid logic, SD card, EEPROM, DFPlayer sound, `version_pkg.vhd`, `SYS1.sdc` |
-| `rtl/cyclone_10/`, `rtl/cyclone_iv/` | Intel IP per FPGA family (ROM/RAM megafunctions). Same entity names, same port lists — the `.qsf` picks one |
+| `rtl/cyclone_10/`, `rtl/cyclone_iv/`, `rtl/cyclone_ii/` | Intel IP per FPGA family (ROM/RAM megafunctions). Same entity names, same port lists — the `.qsf` picks one |
 | `variants/<name>/` | Per board: `variant_pkg.vhd`, `variant.psd1`, `device.tcl`, `pins.tcl`, `SYS1.qpf`, `SYS1.cof`, and the **generated** `SYS1.qsf` |
 | `scripts/` | `gen_qsf.ps1`, `check.ps1`, `build.ps1`, `release.ps1`, `baseline.csv` and the `.tcl` fragments |
 | `docs/` | User manuals as HTML (en/de/fr, served by GitHub Pages, `index.html` is the landing page), `Hardware.md` (hardware reference), `WORKFLOW.md` (how to work in this tree), `Stoerimpulse_Resets.md` (mid-game resets caused by coil spikes, German) |
@@ -56,8 +82,9 @@ Hardware v2.0x additionally carries `LED_Test` and a CH340 USB serial header
 
 ## Build
 
-Requires **Quartus Prime Lite 22.1std.2** (all five variants build with it — two chip
-families do not mean two Quartus versions here).
+Requires **Quartus Prime Lite 22.1std.2**. Only `gottfa1_cyclone_ii` needs **Quartus II
+13.0sp1** Web Edition, the last version that knows the Cyclone II; the scripts pick the
+right one.
 
 ```powershell
 # Analysis & synthesis of every variant - fast, catches syntax and elaboration errors

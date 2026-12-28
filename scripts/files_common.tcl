@@ -59,6 +59,9 @@ set_global_assignment -name VHDL_FILE ../../rtl/common/r10788.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/cpu_clk_gen.vhd
 set_global_assignment -name VHDL_FILE ../../rtl/common/PPS4_2.vhd
 set_global_assignment -name VHDL_FILE ../../top/SYS1.vhd
+# Platinenhuelle fuer Cyclone II. In jeder Variante gelistet, Top-Level nur dort
+# (TopEntity in variant.psd1).
+set_global_assignment -name VHDL_FILE ../../top/SYS1_cii.vhd
 # Bewusst NICHT gelistet: rtl/common/crc16_ccitt.vhd. Die Datei ist versioniert,
 # stand aber in keiner der vier alten .qsf und wird also nicht gebaut. Sie bleibt
 # als Quelle liegen; wer sie braucht, traegt sie hier ein.
@@ -66,6 +69,7 @@ set_global_assignment -name VHDL_FILE ../../top/SYS1.vhd
 # Die .sdc ist in allen vier Ausgangsprojekten byte-identisch (md5 bc92029915cc...)
 # und nennt ausschliesslich Hierarchienamen (cpu_clk_gen:clock_gen|cpu_clk_out),
 # die in jeder Variante gleich heissen. Deshalb EINE gemeinsame Datei. Sobald eine
-# Variante ein eigenes TopEntity bekaeme, braeuchte sie eine eigene .sdc mit
-# Praefix - dann hierher zurueckkommen.
+# Variante ein eigenes TopEntity hat, braucht sie eine eigene .sdc mit Praefix: liegt
+# eine SYS1.sdc im Variantenordner, nimmt gen_qsf.ps1 diese statt der gemeinsamen
+# (gottfa1_cyclone_ii).
 set_global_assignment -name SDC_FILE ../../rtl/common/SYS1.sdc

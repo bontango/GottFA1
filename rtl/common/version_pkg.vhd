@@ -1,4 +1,4 @@
--- version_pkg.vhd - die Software-Version, gemeinsam fuer alle GottFA1_PLuS-Varianten.
+-- version_pkg.vhd - die Software-Version, gemeinsam fuer alle GottFA1- und GottFA1_PLuS-Varianten.
 -- (c)2026 bontango
 --
 -- This is free software: you can redistribute
@@ -15,9 +15,10 @@
 --
 -- Die Version auf der Boot-Anzeige (Display 2, waehrend reset_l = '1') ist
 --
---     "V " & BOARD_ID & SW_SUB & " "
+--     LINE_TAG & " " & BOARD_ID & SW_SUB & " "
 --
--- also z. B. "V 903 ". BOARD_ID kommt aus variants/<name>/variant_pkg.vhd.
+-- also z. B. "P 931 ". LINE_TAG ('P' = PLuS, 'V' = GottFA1 ohne PLuS) und BOARD_ID kommen
+-- aus variants/<name>/variant_pkg.vhd. Bis x.31 ausgelieferte PLuS-Dateien zeigen noch 'V'.
 -- Ein Release aendert damit GENAU EINE Zahl - hier - und alle Boards folgen.
 --
 -- Vorher stand die komplette Zeichenkette als Literal in jeder der vier Kopien des
@@ -25,7 +26,12 @@
 -- zeigte "V 901", hatte aber nur den Code-Stand 8.01, und kollidierte damit mit dem
 -- ausgelieferten Cyclone-10-Build derselben Nummer.
 --
--- Board-Kennungen (historisch gewachsen, beim Umbau nur festgeschrieben):
+-- Board-Kennungen GottFA1 ohne PLuS, Anzeige 'V' (laufen auch auf PLuS HW 1.x):
+--   1 = Cyclone II (EP2C5T144C8)      2 = Cyclone IV v3 (EP4CE6F17C8)
+--   3 = Cyclone IV v4 (EP4CE6E22C8)   4 = Cyclone 10    (10CL006YE144C8G)
+--
+-- Board-Kennungen PLuS, Anzeige 'P' (historisch gewachsen, beim Umbau nur festgeschrieben):
+--   4 = HW v2.0x Cyclone IV v7 (EP4CE6F17C8, ESP32-C3)
 --   5 = HW v2.0x Cyclone IV v3 (EP4CE6F17C8)   -- neu seit x.30
 --   6 = HW v2.1x Cyclone IV v3 (EP4CE6F17C8)   -- war faelschlich 9
 --   7 = HW v2.0x Cyclone IV v4 (EP4CE6E22C8)

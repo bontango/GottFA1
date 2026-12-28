@@ -687,6 +687,51 @@ Start auf Spieler 2 erscheint, erkennen Sie, welches Programm läuft.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>GottFA1_PLuS Hardware 1.x braucht andere Dateien:</strong>
+Diese Platinen laufen mit denselben Dateien wie die Platine GottFA1 ohne
+PLuS, nicht mit den GottFA1_PLuS-Dateien oben. Die Datei richtet sich nach
+der FPGA-Platine:</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>FPGA-Platine</th>
+<th>FPGA</th>
+<th>Release-Datei x.31</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.31</strong></td>
+<td>Cyclone II</td>
+<td>EP2C5T144</td>
+<td><code>GottFA1_CycloneII/GottFA1_v131.pof / .jic</code></td>
+</tr>
+<tr>
+<td><strong>2.31</strong></td>
+<td>Cyclone IV v3</td>
+<td>EP4CE6F17</td>
+<td><code>GottFA1_CycloneIV_v3/GottFA1_v231.jic</code></td>
+</tr>
+<tr>
+<td><strong>3.31</strong></td>
+<td>Cyclone IV v4</td>
+<td>EP4CE6E22</td>
+<td><code>GottFA1_CycloneIV_v4/GottFA1_v331.jic</code></td>
+</tr>
+<tr>
+<td><strong>4.31</strong></td>
+<td>Cyclone 10</td>
+<td>10CL006YE144</td>
+<td><code>GottFA1_Cyclone10/GottFA1_v431.jic</code></td>
+</tr>
+</tbody>
+</table>
+<p>Die Dateien 1.31 bis 4.31 sind noch nicht in Hardware getestet.</p>
+<p>Der Buchstabe vor der Version: <code>V</code> steht für GottFA1. Die
+GottFA1_PLuS-Dateien zeigen ab dem nächsten Release <code>P</code>, zum
+Beispiel <code>P 9xx</code>; die bisher ausgelieferten Dateien (bis x.31)
+zeigen noch <code>V</code>.</p>
 <p>Die Release-Dateien enthalten <strong>keine Spiel-ROMs</strong> im
 Flash. Wie Sie eine Datei mit ROMs bauen, beschreibt Kapitel 11.</p>
 <blockquote>
@@ -796,7 +841,7 @@ Teil des Downloads von lisy.dev sein. Sie bringen sie selbst dorthin,
 aus Ihrem eigenen SD-Karten-Image:</p>
 <ol type="1">
 <li><p>Die ROM-Datei bauen. Im GottFA1_PLuS-Quellbaum
-(github.com/bontango/GottFA1_PLuS) aufrufen:</p>
+(github.com/bontango/GottFA1) aufrufen:</p>
 <pre><code> scripts\make_flash_hex.ps1 -Image &lt;image file&gt; -Out variants\&lt;variant&gt;\output_files\gottfa1_roms.hex</code></pre>
 <p>Das Skript listet jedes gefundene Spiel auf. Übernommen werden die
 Spiele 0 bis 15, leere Plätze werden ausgelassen.</p></li>
@@ -839,7 +884,7 @@ parallel zum Taster &#39;FPGA reset&#39; eingelötet, Störimpulse zusätzlich v
 dieser Leitung fern.</li>
 </ol>
 <p>Die vollständige Auswertung mit Empfehlungen für die Hardware steht
-im Quellbaum: <a href="https://github.com/bontango/GottFA1_PLuS/blob/main/docs/Stoerimpulse_Resets.md">docs/Stoerimpulse_Resets.md</a>.</p>
+im Quellbaum: <a href="https://github.com/bontango/GottFA1/blob/main/docs/Stoerimpulse_Resets.md">docs/Stoerimpulse_Resets.md</a>.</p>
 <h2 id="anhang-a-beispiel-spieleliste">Anhang A Beispiel
 &#39;Spieleliste&#39;</h2>
 <p>Das ist die Belegung meines SD-Karten-Images (v2.00). Spiele 0 bis 8

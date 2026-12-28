@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Baut jede aktive GottFA1_PLuS-Variante und legt die Artefakte nach bin\<BinFolder>\.
+  Baut jede aktive GottFA1-/GottFA1_PLuS-Variante und legt die Artefakte nach bin\<BinFolder>\.
 
 .DESCRIPTION
   Ein Release ist EINE Version ueber alle Boards: die Software-Ziffern stehen in
@@ -34,6 +34,7 @@
   Artefakte ueberschreiben, die es in bin\ schon gibt.
 
 .PARAMETER RomImage
+  (Cyclone II, ReleaseArtifact 'pof': _roms.jic und _roms.pof, ROMs ab FlashBase.)
   Image einer GottFA1-SD-Karte. Dann geht je Board auch die ROM-Datei fuer den
   Konfigurationsflash mit (make_flash_hex.ps1, Flash_ROM.vhd):
     ReleaseArtifact 'jic'  -> GottFA1_PLuS_v<ver>_roms.jic  (quartus_cpf gottfa1_roms.cof)
@@ -41,6 +42,11 @@
                               ueber den ESP32 zu schreiben: WRITE GAME ROMS, ungedreht)
   ENTHAELT URHEBERRECHTLICH GESCHUETZTE ROMs: beide Endungen stehen in .gitignore,
   sie liegen nur lokal in bin\. Ins changelog geht nur Name, Groesse und Hash.
+
+.PARAMETER NoBuild
+  Nicht neu kompilieren, sondern die Artefakte aus output_files nehmen - fuer Laeufe, bei
+  denen build.ps1 vorher je Variante parallel lief. Bricht ab, wenn eine Quelle juenger
+  ist als die .sof.
 
 .EXAMPLE
   .\release.ps1 -Note "gemeinsamer Sourcebaum, alle Boards auf SW .03"
@@ -53,7 +59,8 @@ param(
     [string]  $Note,
     [string[]]$Variants,
     [switch]  $Force,
-    [string]  $RomImage
+    [string]  $RomImage,
+    [switch]  $NoBuild
 )
 if ($RomImage -and -not (Test-Path $RomImage)) { throw "RomImage nicht gefunden: $RomImage" }
 
@@ -95,9 +102,27 @@ foreach ($dir in $folders) {
     }
 
     $ver = "$($meta.BoardId)$sub"                     # z. B. 903 fuer Board 9, Version .03
+    # GottFA1 (ohne PLuS) und PLuS teilen sich die Ziffer 4 - der Dateiname trennt sie.
+    $prefix = 'GottFA1_PLuS_v'
+    if ($meta.ReleasePrefix) { $prefix = $meta.ReleasePrefix }
+    # Gleiche Gegenprobe fuer die ROM-Adresse im Konfigurationsflash.
+    $flashBase = 0x080000
+    if ($meta.FlashBase) { $flashBase = $meta.FlashBase }
+    if ($vp -notmatch 'FLASH_BASE\s*:\s*integer\s*:=\s*16#([0-9A-Fa-f]+)#') { throw "FLASH_BASE nicht in variants\$($meta.Name)\variant_pkg.vhd gefunden" }
+    if ([Convert]::ToInt32($Matches[1], 16) -ne $flashBase) { throw "FlashBase in variant.psd1 passt nicht zu FLASH_BASE in variant_pkg.vhd ($($meta.Name))" }
 
-    & (Join-Path $ScriptDir 'build.ps1') $meta.Name
-    if ($LASTEXITCODE -ne 0) { throw "Build fehlgeschlagen fuer $($meta.Name)" }
+    if ($NoBuild) {
+        $sofFile = Join-Path $dir.FullName "output_files\$Project.sof"
+        if (-not (Test-Path $sofFile)) { throw "-NoBuild, aber $sofFile fehlt" }
+        $src = @(Get-ChildItem (Join-Path $RepoRoot 'rtl'), (Join-Path $RepoRoot 'top') -Recurse -File) +
+               @(Get-ChildItem $dir.FullName -File | Where-Object { $_.Extension -in '.vhd', '.tcl', '.sdc', '.psd1' }) +
+               @(Get-ChildItem $ScriptDir -Filter *.tcl)
+        $newer = @($src | Where-Object { $_.LastWriteTime -gt (Get-Item $sofFile).LastWriteTime })
+        if ($newer) { throw "-NoBuild, aber $($newer[0].FullName) ist juenger als die .sof von $($meta.Name)" }
+    } else {
+        & (Join-Path $ScriptDir 'build.ps1') $meta.Name
+        if ($LASTEXITCODE -ne 0) { throw "Build fehlgeschlagen fuer $($meta.Name)" }
+    }
 
     $outDir = Join-Path $BinRoot $meta.BinFolder
     New-Item -ItemType Directory -Force $outDir | Out-Null
@@ -109,7 +134,7 @@ foreach ($dir in $folders) {
     foreach ($ext in $exts) {
         $src = Join-Path $dir.FullName "output_files\$Project.$ext"
         if (-not (Test-Path $src)) { throw "Artefakt fehlt: $src" }
-        $dst = Join-Path $outDir "GottFA1_PLuS_v$ver.$ext"
+        $dst = Join-Path $outDir "$prefix$ver.$ext"
         if ((Test-Path $dst) -and -not $Force) { throw "$dst existiert bereits - SW_SUB in rtl\common\version_pkg.vhd erhoehen oder -Force" }
         $pairs += ,@($src, $dst, $ext)
     }
@@ -125,18 +150,28 @@ foreach ($dir in $folders) {
             $romExt = 'roms.bin'
         } else {
             $romSrc = Join-Path $outFiles 'gottfa1_roms.jic'
-            & $mk -Image $RomImage -Out (Join-Path $outFiles 'gottfa1_roms.hex') | Out-Host
+            & $mk -Image $RomImage -Out (Join-Path $outFiles 'gottfa1_roms.hex') -FlashBase $flashBase | Out-Host
+            $qbin = 'C:\intelFPGA_lite\22.1std\quartus\bin64'
+            if ($meta.RtlFamily -eq 'cyclone_ii') { $qbin = 'C:\altera\13.0sp1\quartus\bin64' }
             Push-Location $dir.FullName
             try {
-                & 'C:\intelFPGA_lite\22.1std\quartus\bin64\quartus_cpf.exe' -c gottfa1_roms.cof | Out-Null
+                & (Join-Path $qbin 'quartus_cpf.exe') -c gottfa1_roms.cof | Out-Null
                 if ($LASTEXITCODE -ne 0) { throw "quartus_cpf gottfa1_roms.cof fehlgeschlagen fuer $($meta.Name)" }
             } finally { Pop-Location }
             $romExt = 'roms.jic'
         }
         if (-not (Test-Path $romSrc)) { throw "ROM-Datei fehlt: $romSrc" }
-        $romDst = Join-Path $outDir "GottFA1_PLuS_v${ver}_$romExt"
+        $romDst = Join-Path $outDir "${prefix}${ver}_$romExt"
         if ((Test-Path $romDst) -and -not $Force) { throw "$romDst existiert bereits - -Force" }
         $pairs += ,@($romSrc, $romDst, $romExt)
+        # Cyclone II wird meist ueber den AS-Stecker gebrannt: dieselben ROMs als .pof
+        if ($meta.ReleaseArtifact -eq 'pof') {
+            $pofSrc = Join-Path $outFiles 'gottfa1_roms.pof'
+            & (Join-Path $ScriptDir 'jic_to_pof.ps1') -Jic $romSrc -Sof (Join-Path $outFiles "$Project.sof") -Out $pofSrc | Out-Host
+            $pofDst = Join-Path $outDir "${prefix}${ver}_roms.pof"
+            if ((Test-Path $pofDst) -and -not $Force) { throw "$pofDst existiert bereits - -Force" }
+            $pairs += ,@($pofSrc, $pofDst, 'roms.pof')
+        }
     }
 
     foreach ($p in $pairs) {

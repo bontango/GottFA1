@@ -1,5 +1,9 @@
-GottFA1_PLuS - ausgelieferte Programmierdateien
-===============================================
+GottFA1 / GottFA1_PLuS - ausgelieferte Programmierdateien
+=========================================================
+
+GottFA1_PLuS HW 1.x laeuft mit denselben Dateien wie GottFA1 ohne PLuS, also mit den
+Ordnern bin\GottFA1_* (GottFA1_v1xx bis v4xx), nicht mit GottFA1_PLuS_*. Diese Dateien
+zeigen 'V'; PLuS zeigt ab dem naechsten Release 'P' (bis x.31 noch 'V').
 
 Ab dem Umbau auf den gemeinsamen Sourcebaum (13.08.2026) legt scripts\release.ps1
 die Artefakte nach bin\<BinFolder>\GottFA1_PLuS_v<BoardId><SW_SUB>.jic und haengt
@@ -20,7 +24,16 @@ wichtig, weil die Variante hw21x_cyclone_iv_v3 vor dem Umbau ebenfalls "V 901"
 anzeigte, obwohl sie nur den Code-Stand 8.01 hatte - von IHR wurde nie etwas
 ausgeliefert. Sie hat deshalb jetzt die Board-ID 6.
 
-Board-IDs: 6 = HW v2.1x Cyclone IV v3 (EP4CE6F17C8, 256-FBGA)
+Board-IDs GottFA1 ohne PLuS und PLuS HW 1.x (seit 28.12.2026 aus diesem Baum):
+           1 = Cyclone II    (EP2C5T144C8, EPCS4; .pof = AS-Stecker, .jic = JTAG)
+           2 = Cyclone IV v3 (EP4CE6F17C8, 256-FBGA)
+           3 = Cyclone IV v4 (EP4CE6E22C8)
+           4 = Cyclone 10    (10CL006YE144C8G)
+
+Board-IDs PLuS HW 2.x:
+           4 = HW v2.0x Cyclone IV v7 (EP4CE6F17C8, ESP32-C3)
+           5 = HW v2.0x Cyclone IV v3 (EP4CE6F17C8, 256-FBGA)
+           6 = HW v2.1x Cyclone IV v3 (EP4CE6F17C8, 256-FBGA)
            7 = HW v2.0x Cyclone IV v4 (EP4CE6E22C8)
            8 = HW v2.1x Cyclone IV v4 (EP4CE6E22C8)
            9 = HW v2.1x Cyclone 10    (10CL006YE144C8G)
@@ -81,3 +94,16 @@ VARIANTEN.md - nicht hier.
   Monitor fuer FA_Control (Opcode 0x6E, FA_Control ab 1.25): Lampen, Spulen und Tonleitungen mit Merkbits, Schalter und Displays ohne Uebernahme lesbar. Nur v7 released, die anderen Boards bleiben bei .30 (fuer sie aendert sich funktional nichts). Auf v7 getestet: Monitor-Modus mit laufendem Spiel (Displays, Lampen, Spulen, Chimes, Schalter), Wechsel Control/Monitor.
   hw20x_cyclone_iv_v7    4.31   GottFA1_PLuS_v431.rbf           160.504 B  sha256:98AC8E324324224D
   hw20x_cyclone_iv_v7    4.31   GottFA1_PLuS_v431_roms.bin      262.144 B  sha256:EF61146D47E2F1AA
+
+2026-12-28 17:55  Version .31
+  First release of the GottFA1 boards without PLuS from the shared source tree, display V 131 / V 231 / V 331 / V 431. GottFA1_PLuS hardware 1.x runs the same files. New against V 100/204/304/404: game ROMs from the configuration flash when no SD card answers, reset button filter, diagnostic counters. Files *_roms.* hold the games of GottFA1_SD_Image_v200.img and stay local (copyrighted ROMs). Not hardware tested.
+  gottfa1_cyclone_10     4.31   GottFA1_v431.jic              2.097.377 B  sha256:68FEEAFFCC81A036
+  gottfa1_cyclone_10     4.31   GottFA1_v431_roms.jic         2.097.377 B  sha256:25049F14FA6EA853
+  gottfa1_cyclone_ii     1.31   GottFA1_v131.pof                524.508 B  sha256:37580B1E1C103B52
+  gottfa1_cyclone_ii     1.31   GottFA1_v131.jic                524.523 B  sha256:7584AC0847496367
+  gottfa1_cyclone_ii     1.31   GottFA1_v131_roms.jic           524.523 B  sha256:99FA94773538CBFD
+  gottfa1_cyclone_ii     1.31   GottFA1_v131_roms.pof           524.508 B  sha256:00A6F07A9AFC4A57
+  gottfa1_cyclone_iv_v3  2.31   GottFA1_v231.jic              2.097.375 B  sha256:F19C1B8C2A1552CC
+  gottfa1_cyclone_iv_v3  2.31   GottFA1_v231_roms.jic         2.097.375 B  sha256:AB4519651FA584AB
+  gottfa1_cyclone_iv_v4  3.31   GottFA1_v331.jic              2.097.375 B  sha256:1803A1B5DA47EF00
+  gottfa1_cyclone_iv_v4  3.31   GottFA1_v331_roms.jic         2.097.375 B  sha256:61B2DBA20C7C8E10

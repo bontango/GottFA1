@@ -36,6 +36,11 @@
 .PARAMETER Games
   How many games at most. Default 16.
 
+.PARAMETER FlashBase
+  Where game 0 starts in the flash. Default 0x080000 (EPCS16). The Cyclone II board has
+  an EPCS4 (512 KByte) and uses 0x040000; has to match FLASH_BASE in variant_pkg.vhd.
+  release.ps1 takes it from FlashBase in variant.psd1.
+
 .EXAMPLE
   .\make_flash_hex.ps1 -Image "N:\Projekte\FPGA System1\GottFA1_SD_Image_v200.img" -Out ..\variants\hw21x_cyclone_10\output_files\gottfa1_roms.hex
 
@@ -46,7 +51,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Image,
     [string]$Out,
     [string]$Bin,
-    [int]$Games = 16
+    [int]$Games = 16,
+    [int]$FlashBase = 0x080000
 )
 if (-not $Out -and -not $Bin) { throw 'Give -Out (Intel HEX) and/or -Bin (raw ROM area).' }
 
@@ -56,7 +62,7 @@ $ErrorActionPreference = 'Stop'
 $FirstSector = 660
 $SlotBytes   = 16384      # 32 sectors
 # flash layout, see rtl/common/Flash_ROM.vhd
-$FlashBase   = 0x080000
+# $FlashBase is a parameter
 $FlashSlot   = 0x4000
 
 Add-Type -TypeDefinition @'

@@ -86,12 +86,12 @@ $SlackFloor     = 0.05
 # DEFAULT gilt, wenn nichts passt. quartus_sh liegt hier nicht im PATH.
 #
 # Zwei Chipfamilien heissen NICHT zwei Quartus-Versionen: 22.1std baut Cyclone IV E
-# und Cyclone 10 LP gleichermassen, deshalb genuegt hier eine Zeile. Die Tabellenform
-# steht fuer den Fall, dass einmal eine Familie dazukommt, die die aktuelle Version
-# nicht mehr kennt (Cyclone II braeuchte 13.0sp1). Die anderen Installationen auf
+# und Cyclone 10 LP gleichermassen. Nur Cyclone II (gottfa1_cyclone_ii) kennt die
+# aktuelle Version nicht mehr und braucht 13.0sp1. Die anderen Installationen auf
 # dieser Maschine (C:\intelFPGA\23.1std) sind nur Programmer - nicht hierher zeigen.
 # ---------------------------------------------------------------------------
 $QuartusBin = [ordered]@{
+    'Cyclone II' = 'C:\altera\13.0sp1\quartus\bin64'
     'DEFAULT' = 'C:\intelFPGA_lite\22.1std\quartus\bin64'
 }
 
@@ -301,7 +301,12 @@ foreach ($dir in $found) {
             if ([math]::Abs($d) -gt $SlackTolerance) { $bits += ("Slack {0:+0.000;-0.000}" -f $d) }
         }
         # Absolutwert getrennt pruefen: der schlechteste Slack ist hier ein Hold-Wert.
-        if ($hold -and [double]$hold -lt $SlackFloor) { $bits += ("Hold nur $hold ns") }
+        # Nur, wo die Baseline selbst darueber liegt: gottfa1_cyclone_ii hat auf cpu_clk
+        # (Teiler aus Logik, kein PLL) seit jeher negativen Hold - V 100 hatte -1,091 ns
+        # und laeuft. Dort zaehlt nur eine Verschlechterung.
+        $floor = $SlackFloor
+        if ($b.Hold -and [double]$b.Hold -lt $SlackFloor) { $floor = [double]$b.Hold - 0.5 }
+        if ($hold -and [double]$hold -lt $floor) { $bits += ("Hold nur $hold ns") }
         if ($b.PSObject.Properties.Name -contains 'Warn' -and $b.Warn -and $wfp -ne $b.Warn) {
             $bits += 'Warnungen geaendert'
         }

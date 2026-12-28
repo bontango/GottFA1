@@ -96,10 +96,10 @@ foreach ($dir in $folders) {
     $out.Add('# ---------------------------------------------------------------------------')
     $out.Add('')
     $out.Add('# --- Board -----------------------------------------------------------------')
-    # Welche Entity das Top-Level ist. Alle vier GottFA1-Boards benutzen das
-    # gemeinsame Top-Level; der Schluessel TopEntity existiert fuer ein Board, das
-    # eine Huelle darum braucht (WillFA7 brauchte eine fuer Cyclone II, wo Quartus 13
-    # VIRTUAL_PIN ignoriert).
+    # Welche Entity das Top-Level ist. Fast alle Boards benutzen das
+    # gemeinsame Top-Level direkt; der Schluessel TopEntity steht fuer ein Board, das
+    # eine Huelle darum braucht (gottfa1_cyclone_ii, weil Quartus 13 VIRTUAL_PIN
+    # ignoriert).
     $topEntity = $Project
     if ($meta.TopEntity) { $topEntity = $meta.TopEntity }
     $out.Add("set_global_assignment -name TOP_LEVEL_ENTITY $topEntity")
@@ -125,7 +125,13 @@ foreach ($dir in $folders) {
 
     $out.Add('')
     $out.Add('# --- Quellen ----------------------------------------------------------------')
-    Read-Fragment (Join-Path $ScriptDir 'files_common.tcl') | ForEach-Object { $out.Add($_) }
+    # Eine eigene SYS1.sdc im Variantenordner ersetzt die gemeinsame: mit eigenem
+    # TopEntity heissen die Knoten anders (Huelle top\SYS1_cii.vhd).
+    $ownSdc = Test-Path (Join-Path $dir.FullName "$Project.sdc")
+    Read-Fragment (Join-Path $ScriptDir 'files_common.tcl') | ForEach-Object {
+        if ($ownSdc -and $_ -match '-name SDC_FILE') { $out.Add("set_global_assignment -name SDC_FILE $Project.sdc") }
+        else { $out.Add($_) }
+    }
     Read-Fragment (Join-Path $ScriptDir "files_$($meta.RtlFamily).tcl") | ForEach-Object { $out.Add($_) }
     foreach ($opt in @($meta.Options)) {
         if (-not $opt) { continue }
